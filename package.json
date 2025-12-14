@@ -1,0 +1,32 @@
+{
+  "name": "promptvault",
+  "version": "1.0.0",
+  "description": "Full-stack Prompt Management and Library Application",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd apps/backend && npm run dev",
+    "dev:frontend": "cd apps/frontend && npm run dev",
+    "build": "npm run build:backend && npm run build:frontend",
+    "build:backend": "cd apps/backend && npm run build",
+    "build:frontend": "cd apps/frontend && npm run build",
+    "start": "cd apps/backend && npm start",
+    "db:migrate": "cd apps/backend && npm run db:migrate",
+    "db:studio": "cd apps/backend && npm run db:studio"
+  },
+  "keywords": [
+    "prompt",
+    "ai",
+    "management",
+    "library"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

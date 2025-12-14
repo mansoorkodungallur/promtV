@@ -1,0 +1,227 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  FREE
+  PRO
+  ADMIN
+}
+
+enum PromptVisibility {
+  PRIVATE
+  PUBLIC
+  TEAM
+}
+
+enum ActionType {
+  PROMPT_CREATED
+  PROMPT_EXECUTED
+  OUTPUT_SAVED
+  OUTPUT_ENHANCED
+  API_KEY_ADDED
+}
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  passwordHash      String?
+  name              String?
+  avatarUrl         String?
+  bio               String?
+  role              UserRole  @default(FREE)
+  emailVerified     Boolean   @default(false)
+  verificationToken String?
+  resetToken        String?
+  resetTokenExpiry  DateTime?
+  twoFactorEnabled  Boolean   @default(false)
+  twoFactorSecret   String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  lastLogin         DateTime?
+
+  // OAuth
+  googleId          String?   @unique
+  githubId          String?   @unique
+
+  // Relations
+  apiKeys           ApiKey[]
+  folders           Folder[]
+  prompts           Prompt[]
+  outputs           Output[]
+  preferences       UserPreferences?
+  usageLogs         UsageLog[]
+  refreshTokens     RefreshToken[]
+
+  @@index([email])
+  @@index([googleId])
+  @@index([githubId])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+}
+
+model ApiKey {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider     String
+  encryptedKey String
+  nickname     String?
+  isDefault    Boolean  @default(false)
+  isValid      Boolean  @default(true)
+  lastUsed     DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+  @@index([provider])
+}
+
+model Folder {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  parentId  String?
+  parent    Folder?  @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Folder[] @relation("FolderHierarchy")
+  color     String?
+  icon      String?
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  prompts   Prompt[]
+
+  @@index([userId])
+  @@index([parentId])
+}
+
+model Prompt {
+  id                  String            @id @default(cuid())
+  userId              String
+  user                User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folderId            String?
+  folder              Folder?           @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  title               String
+  content             String
+  description         String?
+  variables           Json              @default("[]")
+  tags                String[]          @default([])
+  visibility          PromptVisibility  @default(PRIVATE)
+  modelRecommendation String?
+  version             Int               @default(1)
+  isTemplate          Boolean           @default(false)
+  isStarred           Boolean           @default(false)
+  usageCount          Int               @default(0)
+  avgRating           Float?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  versions            PromptVersion[]
+  outputs             Output[]
+
+  @@index([userId])
+  @@index([folderId])
+  @@index([visibility])
+  @@index([isTemplate])
+  @@index([tags])
+}
+
+model PromptVersion {
+  id            String   @id @default(cuid())
+  promptId      String
+  prompt        Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  content       String
+  versionNumber Int
+  createdAt     DateTime @default(now())
+
+  outputs       Output[]
+
+  @@index([promptId])
+}
+
+model Output {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  promptId        String
+  prompt          Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  promptVersionId String?
+  promptVersion   PromptVersion? @relation(fields: [promptVersionId], references: [id], onDelete: SetNull)
+  inputVariables  Json     @default("{}")
+  outputContent   String
+  modelUsed       String
+  parameters      Json     @default("{}")
+  tokensInput     Int?
+  tokensOutput    Int?
+  cost            Float?
+  executionTime   Int?
+  isStarred       Boolean  @default(false)
+  rating          Int?
+  tags            String[] @default([])
+  createdAt       DateTime @default(now())
+
+  enhancements    OutputEnhancement[]
+
+  @@index([userId])
+  @@index([promptId])
+  @@index([createdAt])
+}
+
+model OutputEnhancement {
+  id              String   @id @default(cuid())
+  outputId        String
+  output          Output   @relation(fields: [outputId], references: [id], onDelete: Cascade)
+  enhancementType String
+  originalContent String
+  enhancedContent String
+  apiUsed         String?
+  createdAt       DateTime @default(now())
+
+  @@index([outputId])
+}
+
+model UserPreferences {
+  userId              String  @id
+  user                User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme               String  @default("light")
+  defaultModel        String?
+  sidebarCollapsed    Boolean @default(false)
+  itemsPerPage        Int     @default(20)
+  notificationsEnabled Boolean @default(true)
+  updatedAt           DateTime @updatedAt
+}
+
+model UsageLog {
+  id         String     @id @default(cuid())
+  userId     String
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  actionType ActionType
+  promptId   String?
+  outputId   String?
+  tokensUsed Int?
+  cost       Float?
+  createdAt  DateTime   @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([actionType])
+}
