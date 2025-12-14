@@ -1,6 +1,6 @@
 # Dependencies
 node_modules/
-package-lock.json
+# package-lock.json
 yarn.lock
 pnpm-lock.yaml
 
@@ -37,7 +37,8 @@ yarn-error.log*
 *.sqlite
 
 # Prisma
-apps/backend/prisma/migrations/
+# apps/backend/prisma/migrations/
+
 
 # Misc
 .cache/

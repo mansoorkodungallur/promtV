@@ -31,9 +31,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    volumes:
-      - ./apps/backend:/app
-      - /app/node_modules
+
 
   frontend:
     build:
