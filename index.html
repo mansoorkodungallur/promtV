@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>Habit Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="time-display">
+                <div class="clock" id="clock">00:00:00</div>
+                <div class="date" id="date">Monday, January 1, 2024</div>
+            </div>
+        </header>
+
+        <main class="main-content" id="mainContent">
+            <div class="summary-card">
+                <h2>Today's Summary</h2>
+                <div class="summary-stats">
+                    <div class="stat">
+                        <div class="stat-value" id="totalHabits">0</div>
+                        <div class="stat-label">Total Habits</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="completedToday">0</div>
+                        <div class="stat-label">Completed Today</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="completionPercentage">0%</div>
+                        <div class="stat-label">Completion Rate</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="bestStreak">0</div>
+                        <div class="stat-label">Best Streak</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="habits-section">
+                <h2>My Habits</h2>
+                <div id="habitsList" class="habits-list"></div>
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <h3>No Habits Yet</h3>
+                    <p>Start building better habits today! Tap the + button below to create your first habit.</p>
+                </div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <button class="nav-btn" id="homeBtn" data-view="home">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </button>
+            <button class="nav-btn add-btn" id="addBtn">
+                <span class="nav-icon">+</span>
+            </button>
+            <button class="nav-btn" id="statsBtn" data-view="stats">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Stats</span>
+            </button>
+        </nav>
+    </div>
+
+    <div class="modal" id="habitModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Habit</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <form id="habitForm">
+                <input type="hidden" id="habitId">
+                <div class="form-group">
+                    <label for="habitName">Habit Name *</label>
+                    <input type="text" id="habitName" placeholder="e.g., Morning Exercise" required maxlength="50">
+                </div>
+                <div class="form-group">
+                    <label for="habitDescription">Description</label>
+                    <textarea id="habitDescription" placeholder="Add a description (optional)" rows="3" maxlength="200"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="habitFrequency">Frequency *</label>
+                    <select id="habitFrequency" required>
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+                <div class="form-group" id="customFrequencyGroup" style="display: none;">
+                    <label for="customFrequencyDays">Every X Days</label>
+                    <input type="number" id="customFrequencyDays" min="1" max="365" placeholder="e.g., 3">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Add Habit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="confirmModal">
+        <div class="modal-content confirm-modal">
+            <h3 id="confirmTitle">Confirm Action</h3>
+            <p id="confirmMessage">Are you sure you want to proceed?</p>
+            <div class="form-actions">
+                <button class="btn btn-secondary" id="confirmCancel">Cancel</button>
+                <button class="btn btn-danger" id="confirmOk">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
